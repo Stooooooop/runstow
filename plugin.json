@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "runstow",
+  "version": "1.0.0",
+  "description": "Check Git worktrees for ignored checkpoints, datasets and drafts before cleanup. Back up selected files and verify restores locally.",
+  "author": {
+    "name": "Stooooooop",
+    "url": "https://github.com/Stooooooop"
+  },
+  "homepage": "https://github.com/Stooooooop/runstow",
+  "repository": "https://github.com/Stooooooop/runstow",
+  "license": "MIT",
+  "keywords": [
+    "git-worktree",
+    "backup",
+    "checkpoints",
+    "developer-tools"
+  ]
+}

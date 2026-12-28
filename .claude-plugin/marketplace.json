@@ -1,0 +1,16 @@
+{
+  "name": "runstow-tools",
+  "owner": {
+    "name": "Stooooooop"
+  },
+  "metadata": {
+    "description": "Local tools for Git worktrees."
+  },
+  "plugins": [
+    {
+      "name": "runstow",
+      "description": "Check Git worktrees for ignored checkpoints, datasets and drafts before cleanup. Back up selected files and verify restores locally.",
+      "source": "./"
+    }
+  ]
+}

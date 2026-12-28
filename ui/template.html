@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RunStow · Save ignored files before worktree cleanup</title>
+<meta name="description" content="Review ignored model checkpoints, datasets and drafts in a sample Git worktree. Select what to keep and run the backup locally.">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header><div class="frame nav">
+<div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none"><rect x="1" y="1" width="38" height="38" rx="11" fill="#124b3c"/><path d="M9 13 20 8l11 5-11 5z" fill="#baf4ac"/><path d="m9 19 11 5 11-5M9 25l11 5 11-5" stroke="#efffe7" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>RunStow</div>
+<span id="mode"></span><a id="repo" href="https://github.com/Stooooooop/runstow" rel="noopener noreferrer" target="_blank">GitHub ↗</a><div class="grow"></div>
+<button id="demo" class="plain"></button><button id="verify" class="plain"></button><button id="help" class="plain"></button>
+<button id="lang" class="thin">EN</button>
+<button id="open" class="solid"></button>
+<input type="file" id="import" accept=".json,application/json" hidden>
+</div></header>
+<main class="frame">
+<div id="notice" role="status" hidden></div>
+<div class="crumb">
+<div class="project"><h1 id="name"></h1><span id="badge"></span><span id="branch"></span></div>
+<div id="treeOps"><select id="trees"></select><button id="cache" class="thin"></button><button class="thin" id="refresh"></button></div>
+</div>
+<section class="stats">
+<div class="score">
+<div class="counter" id="counter"></div>
+<div id="caption"></div>
+<div class="bar" id="bar"></div>
+<div id="legend"></div>
+</div>
+<div class="summary" id="summary"></div>
+</section>
+<div id="listhead"><div id="tabs"></div><div class="grow"></div><div class="search"><span id="magnify"></span><input type="search" id="query" spellcheck="false"></div><select id="sort"></select></div>
+<div class="paper">
+<div class="table-scroll">
+<table>
+<thead><tr><th class="tick"><input id="select" type="checkbox" aria-label="Select all visible eligible files"></th><th id="filehead"></th><th id="kindhead"></th><th id="githead"></th><th id="sizehead" class="num"></th></tr></thead>
+<tbody id="files"></tbody>
+</table>
+</div>
+<div class="foot"><span id="totals"></span><div class="grow"></div><button id="defaults" class="plain"></button><button class="thin" id="prev" aria-label="Previous">‹</button><span id="pages"></span><button class="thin" id="next" aria-label="Next">›</button></div>
+</div>
+<div id="safety"></div>
+</main>
+<footer><div class="frame bottom"><div class="selbox"><span id="checkmark"></span><div><strong id="selected"></strong><div id="unselected"></div></div></div>
+<div class="grow"></div><button id="clear" class="plain"></button><button id="pack" class="solid"></button></div></footer>
+<dialog id="sheet"><div id="modal"></div></dialog>
+<div id="wait" role="status" hidden><div class="loader"></div><div id="waitlabel"></div></div>
+<script id="example" type="application/json">/*SAMPLE*/</script>
+<script>
+/*SCRIPT*/
+</script>
+</body></html>

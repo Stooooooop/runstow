@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="344" viewBox="0 0 1100 344" role="img" aria-labelledby="title descr">
+  <title id="title">A clean status can hide a 50 MiB checkpoint</title>
+  <desc id="descr">In a temporary worktree RunStow saved three Git-ignored files. After the worktree was removed, all three files were restored and checked against their original SHA-256 values.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#10392f"/><stop offset="1" stop-color="#092720"/>
+    </linearGradient>
+  </defs>
+  <rect width="1100" height="344" fill="url(#paper)" rx="20"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+    <g transform="translate(34 27)">
+      <path d="M0 9 19 0 38 9 19 18Z" fill="#bcf2a8"/>
+      <path d="M1 18 19 27 37 18M1 27 19 36 37 27" fill="none" stroke="#ecffe5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="87" y="56" font-size="32" font-weight="700" fill="#f8fcf3" letter-spacing="-1">RunStow</text>
+    <text x="1063" y="52" fill="#afd2c2" font-size="16" text-anchor="end" letter-spacing="2">RECOVERY DRILL   /   01</text>
+    <path d="M34 85H1066" stroke="#386154"/>
+    <text x="34" y="133" font-size="31" font-weight="600" fill="#ffffff">Git status is clean.</text>
+    <text x="34" y="172" font-size="31" font-weight="600" fill="#bdf3a8">Your checkpoint is still here.</text>
+    <g font-family="SFMono-Regular, Consolas, Liberation Mono, monospace" font-size="18" fill="#e3efe8">
+      <text x="36" y="219">runs/last.ckpt</text><text x="529" y="219" text-anchor="end">50 MiB</text>
+      <text x="36" y="254">runs/metrics.json</text><text x="529" y="254" text-anchor="end">15 B</text>
+      <text x="36" y="289">build/local-only.txt</text><text x="529" y="289" text-anchor="end">15 B</text>
+    </g>
+    <rect x="584" y="108" width="481" height="202" rx="14" fill="#174c3c" stroke="#37715c"/>
+    <text x="615" y="147" font-size="19" fill="#dbece4">After removing the worktree</text>
+    <text x="611" y="224" font-weight="700" font-size="66" fill="#c2f4ac" letter-spacing="-3">3 / 3</text>
+    <text x="788" y="220" font-size="26" fill="#ffffff" font-weight="600">files restored</text>
+    <path d="M617 267l7 7 13-16" fill="none" stroke="#bcf2a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="650" y="273" font-size="19" fill="#e3f4ec">All three SHA-256 values match</text>
+  </g>
+</svg>

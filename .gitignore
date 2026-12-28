@@ -1,0 +1,10 @@
+.build/
+__pycache__/
+*.pyc
+.DS_Store
+RunStow.app/
+RunStow.html
+*.egg-info/
+dist/
+build/
+.venv/

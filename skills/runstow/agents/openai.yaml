@@ -1,0 +1,4 @@
+interface:
+  display_name: "RunStow"
+  short_description: "Review ignored files before worktree cleanup"
+  default_prompt: "Use $runstow to check this Git worktree for local files I could lose during cleanup."
