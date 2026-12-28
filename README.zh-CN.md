@@ -1,5 +1,7 @@
 # RunStow
 
+[![CI](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml) · [v1.0.0](https://github.com/Stooooooop/runstow/releases/tag/v1.0.0) · [Skill ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-skill-1.0.0.zip) · [Plugin ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-plugin-1.0.0.zip)
+
 **清理 Git 工作树前，找回 Git 忽略的本地成果。** 训练结束时，`git status` 可能一片干净，但唯一的模型权重还在 `runs/best.ckpt`。RunStow 找出这些文件，把选中的内容复制到仓库外并核验。之后即使没有原仓库，也能独立恢复。
 
 [**在线体验**](https://stooooooop.github.io/runstow/?lang=zh) · [English](README.md) · [版本下载](https://github.com/Stooooooop/runstow/releases) · [复现实验](docs/replay.md) · [MIT](LICENSE)

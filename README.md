@@ -1,5 +1,7 @@
 # RunStow
 
+[![CI](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml) · [v1.0.0](https://github.com/Stooooooop/runstow/releases/tag/v1.0.0) · [Skill ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-skill-1.0.0.zip) · [Plugin ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-plugin-1.0.0.zip)
+
 **Keep the work your Git worktree is about to lose.** A training run can finish with a clean `git status` and a single copy of `runs/best.ckpt`. RunStow finds ignored and untracked files, copies the ones you pick, and verifies that you can restore them without the original checkout.
 
 [**Try the live demo**](https://stooooooop.github.io/runstow/?lang=en) · [简体中文](README.zh-CN.md) · [CLI](#try-it) · [Codex & Claude Code](#agent-skills) · [Reproduce the loss](docs/replay.md) · [MIT](LICENSE)
