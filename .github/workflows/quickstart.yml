@@ -1,0 +1,75 @@
+name: Quickstart
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README*.md"
+      - ".github/workflows/quickstart.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  downloads:
+    if: github.repository == 'Stooooooop/runstow' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Pin the public release used by both READMEs, including its checksum file.
+      VERSION: 1.0.0
+      CHECKSUMS_SHA256: 143f7b1965d403f8cd00a4bb636ff0c8f618218f7058d95ff146c836913d0349
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the five linked assets without credentials
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          destination="$RUNNER_TEMP/visitor/Downloads"
+          mkdir -p "$destination"
+          for asset in runstow.py RunStow.html "runstow-skill-$VERSION.zip" "runstow-plugin-$VERSION.zip" "runstow-$VERSION-py3-none-any.whl" SHA256SUMS.txt; do
+            if [ "$asset" != SHA256SUMS.txt ]; then
+              for doc in README.md README.zh-CN.md; do
+                grep -Fq "]: $base/$asset" "$doc"
+              done
+            fi
+            curl --proto '=https' --fail --silent --show-error --location --retry 2 -o "$destination/$asset" "$base/$asset"
+          done
+          cd "$destination"
+          printf '%s  SHA256SUMS.txt\n' "$CHECKSUMS_SHA256" | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+      - name: Check the standalone script, skill, plugin and wheel
+        run: |
+          export HOME="$RUNNER_TEMP/visitor"
+          cd "$HOME"
+          python3 -IB "$HOME/Downloads/runstow.py" demo | tee demo.log
+          grep -F 'Restored 6 files' demo.log
+          grep -F '3 items still need review' demo.log
+          mkdir -p "$HOME/.agents/skills"
+          unzip -n "$HOME/Downloads/runstow-skill-$VERSION.zip" -d "$HOME/.agents/skills"
+          test -s "$HOME/.agents/skills/runstow/SKILL.md"
+          python3 -IB "$HOME/.agents/skills/runstow/scripts/runstow.py" demo
+          unzip -q "$HOME/Downloads/runstow-plugin-$VERSION.zip" -d plugin
+          test -s plugin/.claude-plugin/plugin.json
+          cmp Downloads/runstow.py plugin/skills/runstow/scripts/runstow.py
+          python3 -m venv cli
+          cli/bin/python -m pip install --no-deps --no-index "Downloads/runstow-$VERSION-py3-none-any.whl"
+          cli/bin/runstow --version
+          cli/bin/runstow demo
+      - name: Follow the README in a new project and compare the restored bytes
+        run: |
+          export HOME="$RUNNER_TEMP/visitor"
+          git init -q "$HOME/my project"
+          cd "$HOME/my project"
+          mkdir runs
+          printf 'runs/\n' > .gitignore
+          git add .gitignore
+          printf 'sample checkpoint\n' > runs/best.ckpt
+          printf '{"score":0.9}\n' > runs/metrics.json
+          git rev-parse --show-toplevel
+          python3 -IB "$HOME/Downloads/runstow.py" audit . --paths
+          python3 -IB "$HOME/Downloads/runstow.py" pack . "$HOME/run-42" --file runs/best.ckpt --file runs/metrics.json
+          python3 -IB "$HOME/Downloads/runstow.py" verify "$HOME/run-42"
+          python3 -IB "$HOME/Downloads/runstow.py" check . --against "$HOME/run-42"
+          python3 -IB "$HOME/Downloads/runstow.py" restore "$HOME/run-42" "$HOME/recovered-42"
+          cmp runs/best.ckpt "$HOME/recovered-42/runs/best.ckpt"
+          cmp runs/metrics.json "$HOME/recovered-42/runs/metrics.json"

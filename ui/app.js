@@ -72,7 +72,7 @@ function render(){
  document.documentElement.lang=en?'en':'zh-CN';
  label('mode',bridge?t('本地工作树备份','Local snapshots'):t('离线清单查看器','Offline viewer'));
  label('open',bridge?t('打开工作树','Open worktree'):t('导入清单','Open inventory'),'open');
- label('lang',en?'中文':'EN');label('help',bridge?t('使用说明','Help'):t('本地使用','Run locally'));
+ label('lang',en?'中文':'EN');label('help',bridge?t('使用说明','Help'):t('用自己的项目','Use my project'));
  label('verify',t('核验与恢复','Verify & restore'),'verify');$('verify').hidden=!bridge;
  label('demo',t('示例','Example'));
  label('name',report.name);$('name').title=report.root;
@@ -189,14 +189,38 @@ function dialog(title,body,items=[],actions=[]){
  }
  m.append(btns);if(!d.open)d.showModal()
 }
+const packCommands='python3 -IB "$HOME/Downloads/runstow.py" pack . "$HOME/run-42-visual" --plan "$HOME/Downloads/runstow-plan.json"\npython3 -IB "$HOME/Downloads/runstow.py" verify "$HOME/run-42-visual"\npython3 -IB "$HOME/Downloads/runstow.py" check . --against "$HOME/run-42-visual"';
+function packSteps(){
+ return [
+  t('导出计划只保存了文件路径和版本信息。确认下载完成，若浏览器改了文件名或保存位置，请替换命令中的计划路径。','A plan saves paths and version information only. Check that the download finished. Adjust the plan path if the browser renamed or moved it.'),
+  t('暂停写入，在生成清单的项目根目录执行。备份为明文，请在仓库外使用新的私有目录。','Pause writers. Run these commands in the same project root. Use a fresh, private folder outside Git for the unencrypted copy.'),
+  el('pre',packCommands),
+  t('核对 pending 中的遗漏项。退出码 3 表示仍有待检查的文件。清理前请试恢复并检查已跟踪的改动和跳过的目录。','Review pending items. Exit code 3 signals outstanding files. Test a restore and check tracked changes and skipped directories before cleanup.'),
+  el('pre','python3 -IB "$HOME/Downloads/runstow.py" restore "$HOME/run-42-visual" "$HOME/recovered-42"')
+ ];
+}
+function webHelp(){
+ const link=el('a',t('下载 runstow.py ↗','Download runstow.py ↗'));
+ link.href='https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow.py';
+ link.target='_blank';link.rel='noopener noreferrer';
+ dialog(t('用自己的项目','Use my project'),[
+  t('1. 在 macOS 或 Linux 上将脚本保存到下载目录。需要 Git 和 Python 3.9+。网页只读取你导入的清单。','1. Save the script in Downloads on macOS or Linux. You need Git and Python 3.9+. The viewer only reads inventories you open.'),
+  link,
+  t('可选试跑。演示会恢复 6 个示例文件，留下 3 项待检查，不会备份你的项目。','Optional demo. Expect 6 files restored and 3 left for review. This leaves your project alone.'),
+  el('pre','python3 -IB "$HOME/Downloads/runstow.py" demo'),
+  t('2. 暂停写入，在自己的项目根目录打开终端，核对目录后生成清单。请把清单放在仓库外并妥善保管。','2. Pause writers. Open Terminal in your project root, confirm the path, then create an inventory. Keep it private and outside Git.'),
+  el('pre','git rev-parse --show-toplevel\npython3 -IB "$HOME/Downloads/runstow.py" scan . --out "$HOME/run-42-inventory.json"'),
+  t('3. 点击「导入清单」，选择主目录里的 run-42-inventory.json。核对所有勾选项，包括「其他」。点击「预览备份计划」→「导出计划」。','3. Choose Open inventory and select run-42-inventory.json in your home folder. Check all selections, including Other. Choose Review plan → Export plan.'),
+  t('4. 导出后按提示在终端完成备份。网页不复制文件。疑似凭据、数据库、链接及子仓库请另行保存。','4. Follow the instructions after export to copy the files in Terminal. The browser does not make backups. Handle credentials, databases, links and nested repositories separately.')
+ ],[],[[t('导入清单','Open inventory'),()=>$('import').click()]])
+}
 function useHelp(){
+ if(!bridge)return webHelp();
  const a=t('先暂停仍在写文件的训练或智能体。只选择你信任的 Git 工作树。它与主仓库共用提交历史，但有自己的本地文件。','Pause writers first. Only open a trusted Git worktree. It shares commit history with the main checkout but has its own local files.');
  const b=t('检查模型、数据、草稿及未知类型。模型和数据按文件名推测，内容可能包含隐私。疑似凭据、数据库、链接、子仓库均需另行处理。缓存按目录与扩展名跳过。','Review models, data, drafts and unknown types. Filenames guide suggestions and cannot detect private content. Handle credentials, databases, links and nested repos separately. Cache paths are skipped.');
  const c=t('备份未加密。核验只确认清单和副本内容一致。请另存已跟踪改动、提交、数据库与私密文件。应用不会移除工作树，也不能找回已经删除的文件。','Copies are unencrypted. Verification checks bytes against the manifest. Save tracked changes, commits, databases and secrets separately. RunStow never removes worktrees or recovers files already lost.');
- const d=bridge?t('选择仓库外的位置，可使用移动硬盘。再次打开「核验与恢复」，选择含 manifest.json 的目录，即可恢复至新文件夹。','Choose a location outside repositories, including an external drive. Open Verify & restore and select the folder containing manifest.json to recover into a new folder.'):
- t('这是本地查看器。用源码包里的命令行工具生成 JSON，拖入本页，勾选后导出计划。浏览器不会访问你的仓库。','This is an offline viewer. Generate JSON with the included CLI, drop it here and export a plan. The browser cannot access the repository.');
- const install=[el('p',t('用临时工作树试跑 · 需要 Python 3.9+ 和 Git','Try a temporary worktree with Python 3.9+ and Git')),el('pre','git clone https://github.com/Stooooooop/runstow.git\ncd runstow\npython3 -IB runstow.py demo'),el('p',t('用自己的项目 · 路径需替换，清单请保存在仓库外','Use your own project. Replace the paths and keep the inventory outside Git.'))];
- dialog(t('清理工作树前','Before cleanup'),[a,d,...(bridge?[]:install),!bridge&&el('pre','python3 runstow.py scan /path/to/tree --out /tmp/inventory.json\npython3 runstow.py pack /path/to/tree /path/to/new-copy --plan runstow-plan.json'),b,c]);
+ const d=t('选择仓库外的位置，可使用移动硬盘。再次打开「核验与恢复」，选择含 manifest.json 的目录，即可恢复至新文件夹。','Choose a location outside repositories, including an external drive. Open Verify & restore and select the folder containing manifest.json to recover into a new folder.');
+ dialog(t('清理工作树前','Before cleanup'),[a,d,b,c]);
 }
 function plan(){
  return {format:'runstow-plan-1',tag:report.tag,inventory:report.inventory,includeCache:report.includeCache===true,files:report.rows.filter(r=>allowed(r)&&selected.has(r.path)).map(r=>({path:r.path,token:r.token}))}
@@ -209,10 +233,11 @@ function review(){
  const caption=t('包含所有筛选页中已勾选的文件。未勾选的文件不会复制。','Includes checked items across all filters and pages. Unchecked files are excluded.');
  const text=bridge?t('备份是明文副本，请确认文件不含敏感信息，并暂停写入。应用会逐一回读文件并核对 SHA-256。','Copies are unencrypted. Check for private content and pause writers. Each copy will be read back and checked using SHA-256.'):
  example?t('当前为演示数据。实际使用时，请先导入本地扫描清单。','This is a simulated inventory. Open a local scan to export a usable plan.'):
- t('计划仅包含文件路径和版本标识，不含实际文件。请在源电脑运行下方命令完成备份。','The plan contains paths and version identifiers, not file contents. Run the command below on the source machine to make a backup.');
+ t('导出计划后，请按提示回到终端执行备份。浏览器只会下载计划文件。','Export the plan, then follow the instructions in Terminal. The browser downloads the plan only.');
  const acts=bridge?[[t('选择备份位置','Choose destination'),()=>native('pack',{plan:spec})]]:
- example?[[t('导入清单','Open inventory'),()=>$('import').click()]]:[[t('导出计划','Export plan'),()=>download(spec)]];
- dialog($('selected').textContent,[caption,text,!bridge&&!example&&el('pre','python3 runstow.py pack /path/to/tree /path/to/new-copy --plan runstow-plan.json')],spec.files.map(x=>x.path),acts)
+ example?[[t('如何生成清单','How to scan'),webHelp],[t('导入清单','Open inventory'),()=>$('import').click()]]:
+ [[t('导出计划','Export plan'),()=>{download(spec);dialog(t('回到终端完成备份','Next step · Back up in Terminal'),packSteps())}]];
+ dialog($('selected').textContent,[caption,text],spec.files.map(x=>x.path),acts)
 }
 function receipt(r,created){
  dialog(created?t('备份完成，副本核验通过','Snapshot created and verified'):t('副本核验通过','Snapshot verified'),[

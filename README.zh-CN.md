@@ -1,109 +1,163 @@
-[![RunStow · Save what Git ignores.](docs/assets/runstow-cover.jpg)](https://stooooooop.github.io/runstow/drill/?lang=zh)
+[![RunStow · 清理工作树前，先保存 Git 忽略的文件。](docs/assets/runstow-cover.jpg)](https://stooooooop.github.io/runstow/drill/?lang=zh)
 
-**Git 显示工作树干净，里面却有唯一一份 50 MiB 的模型权重。** 不加 `--force` 移除工作树，Git 会保住它吗？
+**Git 显示工作区干净，唯一一份模型权重却可能还在里面。** 清理 Git 工作树前，用 RunStow 找出被忽略或未跟踪的文件，把选中的内容复制到仓库外，再逐一核验。全程在本机运行。
 
-[**猜一次，查看实测结果 →**](https://stooooooop.github.io/runstow/drill/?lang=zh)　·　[打开文件查看器](https://stooooooop.github.io/runstow/?lang=zh)　·　[English](README.md)
+[English](README.md) · [做一道 Git 小测](https://stooooooop.github.io/runstow/drill/?lang=zh) · [打开网页查看器](https://stooooooop.github.io/runstow/?lang=zh) · [下载发布包](https://github.com/Stooooooop/runstow/releases)
 
-RunStow 在清理前找出 Git 忽略和未跟踪的文件，将你选中的文件备份到仓库外并逐个核验。需要 macOS 或 Linux、Git 和 Python 3.9+。不需要登录，不会自动清理你的工作树。
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 检查自己的项目 | 下载 [runstow.py][script]，按[前两步](#先试一次)操作 |
+| 在网页里勾选文件 | [生成清单并导出计划](#可视化挑选文件) |
+| 让智能体先检查 | [Codex 技能](#codex) · [Claude Code 插件](#claude-code) |
+| 安装短命令或编译 Mac 应用 | [其他安装方式](#其他安装方式) |
 
-[试用命令行](#先试一次) · [Codex 和 Claude Code](#接入-codex-和-claude-code) · [复现实验](docs/replay.md) · [MIT](LICENSE)
-
-[![CI](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml) · [v1.0.0](https://github.com/Stooooooop/runstow/releases/tag/v1.0.0) · [Skill ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-skill-1.0.0.zip) · [Plugin ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-plugin-1.0.0.zip)
+**请在清理前运行。** RunStow 不会删除工作树，也不会阻止其他工具清理。恢复需要事先保存的副本。已跟踪的改动和 Git 历史请另外保存。
 
 ## 先试一次
 
-有 uv 的用户可以直接运行这条命令。
+**1. 用临时项目试跑。** 在装有 Git 和 Python 3.9+ 的 macOS 或 Linux 上，把 [runstow.py][script] 保存到下载目录，打开终端。以下示例都假设文件在 `$HOME/Downloads/runstow.py`。如果保存位置不同，请替换路径。无需克隆仓库或安装依赖包。
 
 ```sh
-uvx --from git+https://github.com/Stooooooop/runstow@v1.0.0 runstow demo
+python3 -IB "$HOME/Downloads/runstow.py" demo
 ```
 
-也可以只下载 [runstow.py](https://github.com/Stooooooop/runstow/releases/latest/download/runstow.py)，或克隆整个仓库。
+看到 **Restored 6 files** 和 **3 items still need review** 就是演示成功了。示例故意留了 3 项供检查。临时项目会自动清理，此时你自己的文件还没有备份。
+
+**2. 检查自己的项目。** 在**准备清理的项目根目录**打开终端。先确认第一行输出的是目标项目，再执行第二行。`.` 代表当前目录，两条命令都只读。
 
 ```sh
-git clone https://github.com/Stooooooop/runstow.git
-cd runstow
-python3 -IB runstow.py demo
+git rev-parse --show-toplevel
+python3 -IB "$HOME/Downloads/runstow.py" audit . --paths
 ```
 
-演示会创建临时工作树，实际备份并恢复 6 个合成文件，保留 3 个待人工检查的项目，跳过 1 个缓存。演示结束后自动清理临时目录。
+查看 `ignored` 和 `untracked` 后面的文件。后续使用相对于工作树根目录的实际路径，含空格的路径要加引号。如果中文文件名显示为转义字符，可以改用[网页勾选](#可视化挑选文件)。
 
-在仓库根目录执行 `pipx install .`，或者在虚拟环境里运行 `python3 -m pip install .`，即可使用下方的短命令。无需安装时，把 `runstow` 替换为 `python3 -IB /实际路径/runstow.py`。
-
-## 在自己的项目里使用
-
-进入要检查的工作树。先看数量，再展开文件名。最后一条会将缓存纳入可选列表。
-
-```sh
-runstow audit
-runstow audit --paths
-runstow audit --paths --include-cache
-```
-
-暂停训练和其他写入。将示例文件换成你的实际相对路径。目标必须是仓库外的新目录，父目录应已存在且仅自己可访问。
-
-```sh
-runstow pack . "$HOME/run-42" --file runs/best.ckpt --file runs/metrics.json
-runstow verify "$HOME/run-42"
-runstow check . --against "$HOME/run-42"
-```
-
-`check` 返回 **3** 表示还有未覆盖或需要人工处理的项目。返回 **0** 只说明本次检查范围内没有待处理项。仍须单独确认已跟踪文件的改动、分支、缓存和被跳过的目录。任何结果都不能直接作为删除依据。
-
-原工作树移除后，仍可将快照恢复到新目录。
-
-```sh
-runstow restore "$HOME/run-42" "$HOME/recovered-42"
-```
-
-| 文件 | 默认处理 |
+| 检查结果 | 操作 |
 | --- | --- |
-| 权重、数据、评测结果、草稿 | 列入建议备份集合，检查后可用 `--recommended` 选择 |
-| 未识别的普通文件 | 可用多个 `--file` 或导出的计划逐项选择 |
-| 依赖和构建缓存 | 单独计数，可用 `--include-cache` 展开 |
-| 疑似凭据、数据库、符号链接、嵌套仓库 | 标记人工检查，禁止直接复制 |
+| `weight`、`data`、`result`、`draft` | 逐个选择，或在核对后用 `--recommended` 选中全部建议项。 |
+| `other` | 手动选择。**建议数为 0 也可能有重要文件**，例如本地状态文件和 Git bundle。 |
+| `cache` | 在检查命令末尾加 `--include-cache` 展开路径。 |
+| 疑似凭据、数据库、链接、跳过的目录 | 另行检查和保存，RunStow 不会复制这些项目。 |
+
+## 备份和恢复
+
+**3. 选择文件并复制。** 暂停训练或智能体写入，留在刚才的项目目录。把两个示例路径换成上一步找到的文件。只备份一个就去掉第二个 `--file` 和对应路径。备份是**明文副本**，请在所有 Git 仓库之外的私有目录里使用一个新名字。
+
+```sh
+python3 -IB "$HOME/Downloads/runstow.py" pack . "$HOME/run-42" --file runs/best.ckpt --file runs/metrics.json
+```
+
+例如，要保存忽略的状态文件和迁移包，选择参数可以改成 `--file .local-state/task-base --file .local-state/transfer.bundle`。只填写确实存在的文件。成功后会生成 `$HOME/run-42/files/` 和 `$HOME/run-42/manifest.json`，原文件保留。
+
+**4. 核验副本，再查遗漏。** 第一行回读副本并核对内容，第二行比较当前工作树和副本。两条命令使用同一个备份目录。
+
+```sh
+python3 -IB "$HOME/Downloads/runstow.py" verify "$HOME/run-42"
+python3 -IB "$HOME/Downloads/runstow.py" check . --against "$HOME/run-42"
+```
+
+`"pending": []` 表示本次扫描范围内没有待处理项。退出码 **3** 表示仍有文件没备份、已经变化或需要人工检查。即使副本核验通过，也请另查已跟踪的改动、缓存和跳过的目录。不要仅凭这一步决定删除工作树。
+
+**5. 清理前先试恢复。** 恢复目标必须是新目录。打开恢复出来的文件确认可用。以后即使原仓库不在了，保留完整的备份目录和工具仍可恢复。
+
+```sh
+python3 -IB "$HOME/Downloads/runstow.py" restore "$HOME/run-42" "$HOME/recovered-42"
+```
+
+## 可视化挑选文件
+
+想用复选框选文件，可以用下面的流程替代第 3 步。把 [runstow.py][script] 保存到下载目录，在目标项目根目录执行以下命令。
+
+```sh
+python3 -IB "$HOME/Downloads/runstow.py" scan . --out "$HOME/run-42-inventory.json"
+```
+
+1. [打开查看器](https://stooooooop.github.io/runstow/?lang=zh) 或下载[离线 HTML][viewer]。私有项目建议用离线版。离线版内置的是 v1.0.0 的说明，操作命令请以本页为准。
+2. 点击「导入清单」，选择用户主目录下的 `run-42-inventory.json`。确认示例名称已换成自己的项目，检查所有筛选页中勾选的文件。
+3. 点击「预览备份计划」→「导出计划」。计划只记录路径和版本标识，**此时还没有复制文件**。
+4. 回到同一个项目根目录，执行以下命令。若浏览器改了文件名或下载位置，请替换计划文件的路径。
+
+```sh
+python3 -IB "$HOME/Downloads/runstow.py" pack . "$HOME/run-42-visual" --plan "$HOME/Downloads/runstow-plan.json"
+python3 -IB "$HOME/Downloads/runstow.py" verify "$HOME/run-42-visual"
+python3 -IB "$HOME/Downloads/runstow.py" check . --against "$HOME/run-42-visual"
+```
+
+试恢复时，将第 5 步的备份目录换成 `"$HOME/run-42-visual"`。
 
 ## 接入 Codex 和 Claude Code
 
-[Skill](skills/runstow/SKILL.md) 自带 Python 脚本。首次检查用 `audit --json` 返回数量和字节数，默认不包含文件名或路径。只有明确要求备份时才会复制文件。安装后不会在后台拦截清理命令。
+两种方式都自带脚本和[技能说明](skills/runstow/SKILL.md)。建议先让智能体只读检查，确认文件和目标位置后再单独要求备份。它们不会自动拦截清理操作。
 
-**Codex** 在克隆的仓库中执行下列命令。已有同名 Skill 时会跳过复制。
+### Codex
+
+把 [Skill ZIP][skill] 保存到下载目录。解压后应能直接看到 `~/.agents/skills/runstow/SKILL.md` 和同级的 `scripts/`。首次安装可运行以下命令，已有同名目录时会跳过解压，无需克隆仓库。
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
-test -e "$HOME/.agents/skills/runstow" || cp -R skills/runstow "$HOME/.agents/skills/"
+test -e "$HOME/.agents/skills/runstow" || unzip -n "$HOME/Downloads/runstow-skill-1.0.0.zip" -d "$HOME/.agents/skills"
+python3 -IB "$HOME/.agents/skills/runstow/scripts/runstow.py" demo
 ```
 
-在目标项目中新开会话，输入 `$runstow 清理工作树之前检查本地成果，只汇报数量，先别复制。`
+在目标项目里新开一个 Codex 会话，试着发送这句话。
 
-**Claude Code** 在对话框内执行下列命令，之后新开会话。
+```text
+$runstow 清理前先检查当前工作树。只报告数量，不复制、不删除任何文件。
+```
+
+### Claude Code
+
+在 **Claude Code 对话框里**逐条输入以下命令。
 
 ```text
 /plugin marketplace add Stooooooop/runstow
 /plugin install runstow@runstow-tools
 ```
 
-输入 `/runstow:runstow 检查当前工作树，先别复制文件。` 也可在本地用 `claude --plugin-dir /实际路径/runstow` 试用。仓库另附[通用插件清单](plugin.json)。
+新开一个会话，尝试下面的指令。
 
-## 可视化挑选文件
-
-[在线体验示例](https://stooooooop.github.io/runstow/?lang=zh)，或[下载离线查看器](https://github.com/Stooooooop/runstow/releases/latest/download/RunStow.html)。网页只读取清单，导出的是选择计划。实际复制由本机命令行或 Mac 应用执行。
-
-```sh
-runstow scan . --out "$HOME/run-42-inventory.json"
-# 导入清单，勾选需要的文件，导出计划，再执行下行。
-runstow pack . "$HOME/run-42-visual" --plan "$HOME/Downloads/runstow-plan.json"
+```text
+/runstow:runstow 检查当前工作树。只报告数量，不复制、不删除任何文件。
 ```
 
-macOS 13 以上并安装 Xcode 命令行工具后，在克隆目录运行 `./build.command` 可构建本机签名的 RunStow.app。
+也可以解压 [Plugin ZIP][plugin]，在自己的项目里执行 `claude --plugin-dir /path/to/extracted-folder`，路径指向包含 `plugin.json` 的解压目录。
 
-## 使用边界
+## 其他安装方式
 
-- 仅保留普通文件的内容和相对路径。原权限、扩展属性、已跟踪的修改、空目录与 Git 历史需另行保存。
-- **快照未加密**。文件名规则可能漏掉敏感信息。清单、计划和快照请妥善保管。私密项目建议下载查看器离线使用。
-- 计划过期、文件变化、核验失败时会中止。出现 `.runstow-in-progress` 标记请保留原件。哈希用于发现损坏，仍需自行确认快照来源。
-- 参见[安全说明](SECURITY.md)、[贡献指南](CONTRIBUTING.md)及[恢复实验](docs/replay.md)。
+**安装短命令。** 如果已使用 uv，下载 [wheel 包][wheel] 后安装。若找不到 `runstow`，请检查 uv 输出的工具目录，或继续使用上面的单文件命令。执行 Python 或 uvx 演示不会自动安装短命令。
 
-如果它帮你保住了重要成果，欢迎点个 Star。发现有遗漏的文件类型，欢迎用[合成样例反馈](https://github.com/Stooooooop/runstow/issues/new/choose)。
+```sh
+uv tool install "$HOME/Downloads/runstow-1.0.0-py3-none-any.whl"
+runstow --version
+runstow audit . --paths
+```
 
-同一作者的另一个工具 [MacQueue](https://github.com/Stooooooop/gh-macqueue) 可帮助定位 GitHub Actions 中 macOS 任务卡在队列里的原因。
+**Mac 应用。** 在装有 Xcode 命令行工具的 macOS 13+ 上编译，打开本地签名的 `RunStow.app`，选择「打开工作树」切换到自己的项目。
+
+```sh
+git clone https://github.com/Stooooooop/runstow.git
+cd runstow
+./build.command
+```
+
+## 常见问题
+
+| 现象 | 处理方法 |
+| --- | --- |
+| `can't open file` 或 `not a git repository` | 检查脚本文件名和保存位置，在目标项目目录打开终端。 |
+| `Missing or invalid requested file` | 换掉示例文件名，使用从工作树根目录算起的真实相对路径。 |
+| 目标已存在或在仓库内 | 在仓库外选一个新的私有位置，保留原来的备份。 |
+| 计划被拒绝或清单有变化 | 暂停写入，换个文件名重新生成清单，重新勾选并导出新计划。 |
+| 出现 `.runstow-in-progress` | 复制尚未完成。保留原文件，换新目录重试。 |
+
+RunStow 保存文件内容和相对路径，不保留原始时间戳、权限、扩展属性和空目录。文件名规则可能漏掉敏感内容。请妥善保管清单、计划和备份，只恢复来源可信的副本。详见[安全边界](SECURITY.md)、[复现实验](docs/replay.md)、[贡献说明](CONTRIBUTING.md)和 [MIT 许可](LICENSE)。
+
+如果它帮你保住了重要文件，欢迎点个 Star。遇到遗漏的文件类型，可以用[模拟数据反馈](https://github.com/Stooooooop/runstow/issues/new/choose)。
+
+同一作者的 [MacQueue](https://github.com/Stooooooop/gh-macqueue) 可以排查 GitHub Actions 中一直排队的 macOS 任务。
+
+[script]: https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow.py
+[viewer]: https://github.com/Stooooooop/runstow/releases/download/v1.0.0/RunStow.html
+[skill]: https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-skill-1.0.0.zip
+[plugin]: https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-plugin-1.0.0.zip
+[wheel]: https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-1.0.0-py3-none-any.whl

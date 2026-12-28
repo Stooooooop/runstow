@@ -72,6 +72,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px sol
 dialog{margin:auto;border:0;border-radius:18px;outline:0;width:min(580px,92%);max-height:86vh;box-shadow:0 25px 90px #0a322642;color:var(--ink);padding:0}
 dialog::backdrop{background:#0a2a2273;backdrop-filter:blur(3px)}
 #modal{padding:26px;overflow-wrap:anywhere}h2{margin:0 0 10px;font-size:22px;letter-spacing:-.4px}
+#modal a{color:var(--green);font-weight:650;text-underline-offset:3px}
 #modal p{color:#50635a;font-size:13px;line-height:1.75;white-space:pre-line}#modal pre{background:#f0f4f0;padding:13px;white-space:pre-wrap;border-radius:10px;font:12px/1.65 var(--mono);overflow-wrap:anywhere}
 #modal ul{max-height:225px;overflow:auto;padding:0;list-style:none;font:12px/1.7 var(--mono);border:1px solid var(--line);border-radius:8px}
 #modal li{padding:8px 11px;border-bottom:1px solid var(--line)}#modal li:last-child{border:0}

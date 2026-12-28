@@ -2,11 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
 const page=fs.readFileSync(new URL('../RunStow.html',import.meta.url),'utf8');
 const data=page.match(/<script id="example"[^>]*>([\s\S]*?)<\/script>/)[1];
 const script=page.match(/<script>\s*([\s\S]+?)<\/script>/)[1];
 function boot(engine) {
- const nodes={};
+ const nodes={},downloads=[];
  class Tag {
   constructor(){this.style={};this.dataset={};this.children=[];this.value='';this.classList={toggle(){}}}
   setAttribute(k,v){this[k]=v}
@@ -14,16 +17,18 @@ function boot(engine) {
   append(...items){this.children.push(...items)}
   showModal(){this.open=true}
   close(){this.open=false}
-  click(){this.onclick?.()}
+  click(){if(this.download)downloads.push({file:this.download,blob:this.href});this.onclick?.()}
+  remove(){}
   scrollIntoView(){}
  }
  const getElementById=k=>(nodes[k]??=new Tag());
- const document={getElementById,createElement:()=>new Tag(),createElementNS:()=>new Tag(),documentElement:{}};
+ const document={body:new Tag(),getElementById,createElement:()=>new Tag(),createElementNS:()=>new Tag(),documentElement:{}};
  getElementById('example').textContent=data;
  const window={addEventListener(){},scrollTo(){},webkit:engine&&{messageHandlers:{runstow:engine}}};
- const context=vm.createContext({document,window,navigator:{language:'zh-CN'},console});
+ const URL={createObjectURL:blob=>blob,revokeObjectURL(){}};
+ const context=vm.createContext({document,window,Blob,URL,setTimeout:fn=>fn(),navigator:{language:'zh-CN'},console});
  vm.runInContext(script,context);
- return {n:nodes,run:code=>vm.runInContext(code,context)}
+ return {n:nodes,downloads,run:code=>vm.runInContext(code,context)}
 }
 test('offline demo, filters, clear and reset',()=>{
  const {n,run}=boot();
@@ -78,9 +83,61 @@ test('web help shows local CLI steps and no install UI in native mode',()=>{
  assert.equal(n.repo.hidden,false);
  n.help.click();
  assert.equal(n.sheet.open,true);
- assert.equal(n.modal.children.some(child=>child.textContent?.includes('runstow.py demo')),true);
+ assert.ok(n.modal.children.some(child=>child.textContent?.includes('runstow.py" demo')));
+ assert.ok(n.modal.children.some(child=>child.href?.endsWith('/runstow.py')));
+ assert.ok(n.modal.children.some(child=>child.textContent?.includes('run-42-inventory.json')));
+ n.sheet.close();
  n.lang.click();
  assert.equal(run('en'),true);
+ n.pack.click();
+ const actions=n.modal.children.at(-1).children;
+ assert.deepEqual(actions.map(b=>b.textContent),['Close','How to scan','Open inventory']);
+ actions[1].click();
+ assert.equal(n.modal.children[0].textContent,'Use my project');
  const native=boot({postMessage:async()=>JSON.parse(data)});
  assert.equal(native.n.repo.hidden,true)
+});
+
+test('downloaded script → inventory → viewer export → verified restore',async t=>{
+ const home=fs.mkdtempSync(path.join(os.tmpdir(),'runstow-onboarding-'));
+ t.after(()=>fs.rmSync(home,{recursive:true,force:true}));
+ const root=path.join(home,'my project'),folder=path.join(home,'Downloads');
+ const cli=path.join(folder,'runstow.py');
+ const options={cwd:root,encoding:'utf8',env:{...process.env,HOME:home,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'}};
+ const call=(...args)=>execFileSync('python3',['-IB',cli,...args],options);
+ fs.mkdirSync(folder);
+ fs.copyFileSync(new URL('../runstow.py',import.meta.url),cli);
+ fs.mkdirSync(path.join(root,'runs'),{recursive:true});
+ execFileSync('git',['init','-q','--template='],options);
+ fs.writeFileSync(path.join(root,'.gitignore'),'runs/\n');
+ execFileSync('git',['add','.gitignore'],options);
+ const files=['runs/best.ckpt','runs/metrics.json','runs/本地 状态'];
+ for(const f of files)fs.writeFileSync(path.join(root,f),'sample '+f);
+ const inventory=path.join(home,'run-42-inventory.json');
+ call('scan','.','--out',inventory);
+ const raw=fs.readFileSync(inventory,'utf8');
+ const {n,downloads}=boot();
+ n.import.onchange({target:{files:[{size:Buffer.byteLength(raw),text:async()=>raw}]}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(n.badge.hidden,true);
+ assert.match(n.selected.textContent,/2/);
+ n.select.checked=true;
+ n.select.onchange({target:n.select});
+ n.pack.click();
+ n.modal.children.at(-1).children.at(-1).click();
+ assert.equal(downloads.length,1);
+ assert.equal(downloads[0].file,'runstow-plan.json');
+ const plan=path.join(folder,downloads[0].file);
+ fs.writeFileSync(plan,await downloads[0].blob.text());
+ const help=n.modal.children.map(c=>c.textContent).join('\n');
+ assert.ok(help.includes('--plan "$HOME/Downloads/runstow-plan.json"'));
+ assert.ok(help.includes('verify "$HOME/run-42-visual"'));
+ assert.ok(help.includes('check . --against "$HOME/run-42-visual"'));
+ assert.ok(help.includes('restore "$HOME/run-42-visual"'));
+ const snapshot=path.join(home,'run-42-visual'),restored=path.join(home,'recovered-42');
+ call('pack','.',snapshot,'--plan',plan);
+ assert.equal(JSON.parse(call('verify',snapshot)).files.length,files.length);
+ assert.deepEqual(JSON.parse(call('check','.','--against',snapshot)).pending,[]);
+ call('restore',snapshot,restored);
+ for(const f of files)assert.deepEqual(fs.readFileSync(path.join(restored,f)),fs.readFileSync(path.join(root,f)));
 });
