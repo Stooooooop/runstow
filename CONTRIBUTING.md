@@ -23,3 +23,7 @@ The final command checks that generated files match the index. Stage intended ch
 - For Claude Code changes, validate the local directory with `claude plugin validate --strict .`. On a Mac, use `./build.command` to compile the optional Swift app.
 
 Small pull requests with a test, a brief explanation and both languages updated when relevant are welcome.
+
+## Release packages
+
+With a current Python and pip, run `python3 -B build.py` and then `python3 -B release.py /path/to/new-directory`. This creates the standalone script, offline viewer, skill and plugin ZIPs, Python wheel and checksums. Publishing a GitHub Release with a tag matching the plugin version runs the same process on the tagged sources. The upload step only attaches files to that existing release.

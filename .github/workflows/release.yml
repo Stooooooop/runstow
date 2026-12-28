@@ -1,0 +1,49 @@
+name: Release assets
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to package
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Require a version tag
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Verify the release sources
+        run: |
+          test "$TAG" = "v$(python3 -c 'import json; print(json.load(open("plugin.json"))["version"])')"
+          python3 -B build.py
+          git diff --exit-code -- docs/index.html skills/runstow/scripts/runstow.py
+          python3 -B -m unittest discover -s tests -q
+          node --test tests/ui.test.mjs
+      - name: Build and inspect the downloads
+        run: |
+          python3 -B release.py "$RUNNER_TEMP/assets"
+          cd "$RUNNER_TEMP/assets"
+          sha256sum -c SHA256SUMS.txt
+          unzip -q runstow-skill-*.zip -d "$RUNNER_TEMP/skill"
+          python3 -IB "$RUNNER_TEMP/skill/runstow/scripts/runstow.py" demo
+          python3 -m venv "$RUNNER_TEMP/testcli"
+          "$RUNNER_TEMP/testcli/bin/python" -m pip install --no-deps ./*.whl
+          "$RUNNER_TEMP/testcli/bin/runstow" demo
+      - name: Attach public files to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/assets/"* --repo "$GITHUB_REPOSITORY"
