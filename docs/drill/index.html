@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Will Git keep the checkpoint? · RunStow</title>
+<meta name="description" content="A 50 MiB checkpoint. A clean Git worktree. See what actually happened in two temporary repositories.">
+<meta property="og:title" content="Will Git keep a 50 MiB checkpoint?">
+<meta property="og:description" content="Guess what happens when a clean worktree is removed, then check the result against a reproducible Git experiment.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stooooooop.github.io/runstow/drill/">
+<meta property="og:image" content="https://stooooooop.github.io/runstow/assets/runstow-cover.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A parachute carries a Git folder over a mountain range. RunStow · Save what Git ignores.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./drill.css">
+<script src="./observed.js" defer></script>
+<script src="./drill.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://github.com/Stooooooop/runstow">
+  <svg aria-hidden="true" viewBox="0 0 36 36" width="32" height="32">
+    <path fill="#e4481c" d="M1 17a17 15 0 0 1 34 0q-4-4-9 0q-8-4-16 0q-5-4-9 0"/>
+    <path stroke="#0f1d35" stroke-width="1.7" d="m3 17 12 11m-5-11 6 11m10-11-6 11m13-11L21 28"/>
+    <rect fill="#e4481c" x="12" y="26" width="12" height="9" rx="2"/>
+  </svg>RunStow</a>
+  <nav>
+    <a id="viewer" href="../">Open viewer</a>
+    <button id="lang" class="plain" type="button">中文</button>
+    <a class="git" href="https://github.com/Stooooooop/runstow">GitHub ↗</a>
+  </nav>
+</header>
+<main>
+<noscript>Enable JavaScript to try the quiz, or <a href="https://github.com/Stooooooop/runstow/blob/main/docs/replay.md">read the experiment</a>.</noscript>
+<section class="card" id="quiz">
+  <div class="picture" aria-hidden="true"><img src="../assets/runstow-cover.jpg" alt="" width="1280" height="640"></div>
+  <div class="copy">
+    <div class="eyebrow" id="eyebrow">Git worktree quiz</div>
+    <h1 id="question">Will Git keep your checkpoint?</h1>
+    <p id="setup">Your only copy is a 50 MiB file in an ignored folder. Everything else is clean.</p>
+    <div class="sample">
+      <div><code>runs/last.ckpt</code><small id="ignored">Ignored</small></div>
+      <div><code>git status --porcelain</code><small id="status">No output</small></div>
+    </div>
+    <h2 id="ask">What happens if you remove this worktree without force?</h2>
+    <div class="answers" role="group" aria-labelledby="ask">
+      <button id="keep" type="button">Git blocks removal</button>
+      <button id="lose" type="button">The file goes too</button>
+    </div>
+  </div>
+</section>
+<section class="card result" id="result" hidden>
+  <div class="outcome">
+    <div class="eyebrow" id="feedback"></div>
+    <h1 id="answer" tabindex="-1"></h1>
+    <p id="explain"></p>
+    <div class="score">
+      <div><span id="plainLabel"></span><b id="lost"></b></div>
+      <div><span id="savedLabel"></span><b id="saved"></b></div>
+    </div>
+    <p id="context"></p>
+    <button id="again" class="plain" type="button"></button>
+  </div>
+  <div class="evidence">
+    <h2 id="filesHeading"></h2>
+    <div id="files"></div>
+    <p id="hint"></p>
+    <a id="try" class="cta" href="../">Try the viewer →</a>
+    <a id="install" href="https://github.com/Stooooooop/runstow#try-it">Install on GitHub ↗</a>
+  </div>
+</section>
+<footer>
+  <span id="notice">Recorded on synthetic data. This page never accesses your Git repositories.</span>
+  <a id="proof" href="https://github.com/Stooooooop/runstow/blob/main/docs/replay.md">Reproduce the test ↗</a>
+  <button type="button" class="plain" id="share">Copy quiz link</button>
+  <span id="shareStatus" role="status" aria-live="polite"></span>
+</footer>
+</main>
+</body>
+</html>

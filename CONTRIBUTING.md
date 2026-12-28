@@ -9,8 +9,8 @@ Use Python 3.9+, a recent Git and Node.js 18+. The CLI and tests have no runtime
 ```sh
 python3 -B build.py
 python3 -B -m unittest discover -s tests -v
-node --test tests/ui.test.mjs
-python3 -B tests/replay.py
+node --test tests/ui.test.mjs tests/drill.test.mjs
+python3 -B tests/replay.py --web | diff -u docs/drill/observed.js -
 git diff --exit-code -- docs/index.html skills/runstow/scripts/runstow.py
 ```
 

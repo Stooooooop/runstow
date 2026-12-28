@@ -1,14 +1,14 @@
-# RunStow
+[![RunStow · Save what Git ignores.](docs/assets/runstow-cover.jpg)](https://stooooooop.github.io/runstow/drill/?lang=en)
+
+**A clean Git worktree can still hold the only copy of a 50 MiB checkpoint.** What happens when you remove it without `--force`?
+
+[**Take the one-question Git quiz →**](https://stooooooop.github.io/runstow/drill/?lang=en)　·　[Open the file viewer](https://stooooooop.github.io/runstow/?lang=en)　·　[简体中文](README.zh-CN.md)
+
+RunStow lists ignored and untracked files, copies the ones you pick outside the repository, and verifies the result. Run it **before cleanup**. It works locally with Git and Python 3.9+ on macOS and Linux. No accounts, third-party Python packages or automatic deletion.
+
+[Try the CLI](#try-it) · [Codex & Claude Code](#agent-skills) · [Reproduce the experiment](docs/replay.md) · [MIT](LICENSE)
 
 [![CI](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml) · [v1.0.0](https://github.com/Stooooooop/runstow/releases/tag/v1.0.0) · [Skill ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-skill-1.0.0.zip) · [Plugin ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-plugin-1.0.0.zip)
-
-**Keep the work your Git worktree is about to lose.** A training run can finish with a clean `git status` and a single copy of `runs/best.ckpt`. RunStow finds ignored and untracked files, copies the ones you pick, and verifies that you can restore them without the original checkout.
-
-[**Try the live demo**](https://stooooooop.github.io/runstow/?lang=en) · [简体中文](README.zh-CN.md) · [CLI](#try-it) · [Codex & Claude Code](#agent-skills) · [Reproduce the loss](docs/replay.md) · [MIT](LICENSE)
-
-[![A clean Git worktree hides a 50 MiB checkpoint. RunStow restores all three selected files after the worktree is removed.](docs/replay.svg)](https://stooooooop.github.io/runstow/?lang=en)
-
-RunStow runs locally on **macOS and Linux** with Git and Python 3.9+. No runtime dependencies, accounts or model keys. It never runs cleanup commands on your checkout. Run it **before** cleanup, while the files still exist.
 
 ## Try it
 

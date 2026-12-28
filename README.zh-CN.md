@@ -1,14 +1,14 @@
-# RunStow
+[![RunStow · Save what Git ignores.](docs/assets/runstow-cover.jpg)](https://stooooooop.github.io/runstow/drill/?lang=zh)
+
+**Git 显示工作树干净，里面却有唯一一份 50 MiB 的模型权重。** 不加 `--force` 移除工作树，Git 会保住它吗？
+
+[**猜一次，查看实测结果 →**](https://stooooooop.github.io/runstow/drill/?lang=zh)　·　[打开文件查看器](https://stooooooop.github.io/runstow/?lang=zh)　·　[English](README.md)
+
+RunStow 在清理前找出 Git 忽略和未跟踪的文件，将你选中的文件备份到仓库外并逐个核验。需要 macOS 或 Linux、Git 和 Python 3.9+。不需要登录，不会自动清理你的工作树。
+
+[试用命令行](#先试一次) · [Codex 和 Claude Code](#接入-codex-和-claude-code) · [复现实验](docs/replay.md) · [MIT](LICENSE)
 
 [![CI](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stooooooop/runstow/actions/workflows/ci.yml) · [v1.0.0](https://github.com/Stooooooop/runstow/releases/tag/v1.0.0) · [Skill ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-skill-1.0.0.zip) · [Plugin ZIP](https://github.com/Stooooooop/runstow/releases/download/v1.0.0/runstow-plugin-1.0.0.zip)
-
-**清理 Git 工作树前，找回 Git 忽略的本地成果。** 训练结束时，`git status` 可能一片干净，但唯一的模型权重还在 `runs/best.ckpt`。RunStow 找出这些文件，把选中的内容复制到仓库外并核验。之后即使没有原仓库，也能独立恢复。
-
-[**在线体验**](https://stooooooop.github.io/runstow/?lang=zh) · [English](README.md) · [版本下载](https://github.com/Stooooooop/runstow/releases) · [复现实验](docs/replay.md) · [MIT](LICENSE)
-
-[![Git 报告工作树干净，但仍有一份 50 MiB 的模型文件。移除工作树后，从快照中成功恢复三份文件。](docs/replay.svg)](https://stooooooop.github.io/runstow/?lang=zh)
-
-需要 macOS 或 Linux、Git 和 Python 3.9+。只用 Python 标准库，不需要账号和模型密钥。请在文件还存在时使用。RunStow 不会在你的工作树里执行清理命令。
 
 ## 先试一次
 
